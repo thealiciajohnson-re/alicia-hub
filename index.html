@@ -146,7 +146,7 @@ const AGENT = {
 const BREVO_SENDER = "alicia@thealiciajohnsonhomes.com";
 
 // Bump this whenever the hub is updated, so you can confirm you're viewing the latest file.
-const BUILD = "Sep 26 · build 12";
+const BUILD = "Nov 27 · build 13";
 
 const TICON = { hot:"🔥", warm:"🌤", cold:"❄️" };
 const NLBL = { active:"Active","long-term":"Long-term",drip:"Drip",monthly:"Monthly",quarterly:"Quarterly",none:"None" };
@@ -2064,14 +2064,15 @@ function PanelDash({leads,rems,deals,act,goals,setTab,setFocusLead,market,setMar
             <Card title="🌐 Website Visitors — thealiciajohnsonhomes.com">
               {!v ? <div style={{color:C.t3,fontSize:12.5}}>Loading visitor stats… (counting starts from today — give it a day to fill in).</div> : (
                 <div>
+                  <div style={{fontSize:11,color:C.t3,marginBottom:8}}>👥 Real people — bots and your own visits are excluded.</div>
                   <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:8,marginBottom:10}}>
-                    {[["Today",v.today],["7 days",v.week],["30 days",v.month],["All-time",v.total]].map(function(x){
+                    {[["Today",v.uniqueToday!=null?v.uniqueToday:v.today],["7 days",v.uniqueWeek!=null?v.uniqueWeek:v.week],["30 days",v.uniqueMonth!=null?v.uniqueMonth:v.month],["All-time",v.unique!=null?v.unique:v.total]].map(function(x){
                       return <div key={x[0]} style={{background:C.aL,border:"1px solid "+C.aB,borderRadius:8,padding:"9px 10px",textAlign:"center"}}>
                         <div style={{fontSize:20,fontWeight:800,color:C.ac,fontFamily:"monospace"}}>{(x[1]||0).toLocaleString()}</div>
                         <div style={{fontSize:10.5,color:C.t3,marginTop:2}}>{x[0]}</div></div>;
                     })}
                   </div>
-                  <div style={{fontSize:11,color:C.t3,marginBottom:8}}>👤 {(v.unique||0).toLocaleString()} unique visitors all-time · {(v.uniqueToday||0)} today</div>
+                  <div style={{fontSize:11,color:C.t3,marginBottom:8}}>📄 {(v.total||0).toLocaleString()} total page views all-time · the numbers above count distinct people, not views</div>
                   {v.series && (function(){ var mx=v.series.reduce(function(a,s){ return Math.max(a,s.views); },1); return (
                     <div style={{display:"flex",alignItems:"flex-end",gap:4,height:46,marginBottom:10}}>
                       {v.series.map(function(s,i){ return <div key={i} style={{flex:1,textAlign:"center"}}>
@@ -2408,6 +2409,12 @@ function PanelLeads({leads,setLeads,setTab,enrolled,setEnrolled,focusLead,setFoc
     setLeads(function(p){ return p.map(function(l){ return l.id===modal.id?{...l,[field]:val}:l; }); });
     setModal(function(m){ return {...m,[field]:val}; });
   }
+  // 🏆 Won — mark a deal Alicia won (her listing/client). Excludes them from cold expired/prospect outreach.
+  function toggleWon(){
+    var now = !modal.won;
+    setLeads(function(p){ return p.map(function(l){ return l.id===modal.id?{...l,won:now,wonDate:now?toDay():(l.wonDate||""),log:[...(l.log||[]),toDay()+(now?" — 🏆 Marked WON (excluded from cold outreach)":" — Un-marked Won")]}:l; }); });
+    setModal(function(m){ return {...m,won:now,wonDate:now?toDay():(m.wonDate||"")}; });
+  }
   // Save the lead's appointment (date+time) as a reminder so it shows in Reminders & on the calendar.
   function saveAppt(l){
     if(!l.apptDate){ setSendMsg("Pick an appointment date first."); return; }
@@ -2698,8 +2705,11 @@ function PanelLeads({leads,setLeads,setTab,enrolled,setEnrolled,focusLead,setFoc
         <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.4)",zIndex:1000,display:"flex",alignItems:"center",justifyContent:"center"}} onClick={function(){ setModal(null); }}>
           <div style={{background:C.sur,borderRadius:14,padding:20,width:520,maxWidth:"94vw",maxHeight:"86vh",overflowY:"auto"}} onClick={function(e){ e.stopPropagation(); }}>
             <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:12}}>
-              <div style={{fontSize:16,fontWeight:700}}>{modal.first} {modal.last}{modal.fubId?<span style={{fontSize:10,color:C.ac,marginLeft:6,fontWeight:500}}>✓ in FUB</span>:null}{sitsOf(modal).map(function(sv){ return <span key={sv} style={{fontSize:10,fontWeight:600,marginLeft:8,padding:"2px 8px",borderRadius:20,background:C.gL,color:C.go,border:"1px solid "+C.gB,whiteSpace:"nowrap",display:"inline-block",marginTop:3}}>{SITU_LABEL(sv)}{sv==="Foreclosure"&&modal.auctionDate?" · 🔨 "+fmtDate(modal.auctionDate):""}{sv==="Expired"&&modal.expiredDate?" · ⏰ "+fmtDate(modal.expiredDate):""}</span>; })}</div>
-              <Btn onClick={function(){ setModal(null); setConfirmDelete(false); }} style={{padding:"4px 8px"}}>✕</Btn>
+              <div style={{fontSize:16,fontWeight:700}}>{modal.first} {modal.last}{modal.fubId?<span style={{fontSize:10,color:C.ac,marginLeft:6,fontWeight:500}}>✓ in FUB</span>:null}{modal.won?<span style={{fontSize:10,fontWeight:700,marginLeft:8,padding:"2px 8px",borderRadius:20,background:"#f3e6c8",color:"#7a5c1e",border:"1px solid #e0c79a",display:"inline-block",marginTop:3}}>🏆 WON</span>:null}{sitsOf(modal).map(function(sv){ return <span key={sv} style={{fontSize:10,fontWeight:600,marginLeft:8,padding:"2px 8px",borderRadius:20,background:C.gL,color:C.go,border:"1px solid "+C.gB,whiteSpace:"nowrap",display:"inline-block",marginTop:3}}>{SITU_LABEL(sv)}{sv==="Foreclosure"&&modal.auctionDate?" · 🔨 "+fmtDate(modal.auctionDate):""}{sv==="Expired"&&modal.expiredDate?" · ⏰ "+fmtDate(modal.expiredDate):""}</span>; })}</div>
+              <div style={{display:"flex",gap:6,alignItems:"center",flexShrink:0}}>
+                <Btn onClick={toggleWon} v={modal.won?"primary":undefined} style={{padding:"4px 10px",fontSize:12,whiteSpace:"nowrap"}} title="Mark a deal you WON — excludes them from cold expired/prospect emails">{modal.won?"🏆 Won ✓":"🏆 Mark Won"}</Btn>
+                <Btn onClick={function(){ setModal(null); setConfirmDelete(false); }} style={{padding:"4px 8px"}}>✕</Btn>
+              </div>
             </div>
             <Row>
               <div>
