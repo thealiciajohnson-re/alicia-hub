@@ -2064,15 +2064,19 @@ function PanelDash({leads,rems,deals,act,goals,setTab,setFocusLead,market,setMar
             <Card title="🌐 Website Visitors — thealiciajohnsonhomes.com">
               {!v ? <div style={{color:C.t3,fontSize:12.5}}>Loading visitor stats… (counting starts from today — give it a day to fill in).</div> : (
                 <div>
-                  <div style={{fontSize:11,color:C.t3,marginBottom:8}}>👥 Real people — bots and your own visits are excluded.</div>
+                  <div style={{background:C.aL,border:"1px solid "+C.aB,borderRadius:10,padding:"12px 14px",marginBottom:10,textAlign:"center"}}>
+                    <div style={{fontSize:32,fontWeight:800,color:C.ac,fontFamily:"monospace",lineHeight:1}}>{((v.uniqueWeek!=null?v.uniqueWeek:v.week)||0).toLocaleString()}</div>
+                    <div style={{fontSize:12,color:C.t2,marginTop:3,fontWeight:600}}>real visitors · last 7 days</div>
+                  </div>
+                  <div style={{fontSize:11,color:C.t3,marginBottom:8}}>👥 Real people only — bots and your own visits are never counted{v.cleanSince?" (clean since "+v.cleanSince+")":""}.</div>
                   <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:8,marginBottom:10}}>
-                    {[["Today",v.uniqueToday!=null?v.uniqueToday:v.today],["7 days",v.uniqueWeek!=null?v.uniqueWeek:v.week],["30 days",v.uniqueMonth!=null?v.uniqueMonth:v.month],["All-time",v.unique!=null?v.unique:v.total]].map(function(x){
+                    {[["Today",v.uniqueToday!=null?v.uniqueToday:v.today],["7 days",v.uniqueWeek!=null?v.uniqueWeek:v.week],["30 days",v.uniqueMonth!=null?v.uniqueMonth:v.month],["Since Nov 27",v.unique!=null?v.unique:v.total]].map(function(x){
                       return <div key={x[0]} style={{background:C.aL,border:"1px solid "+C.aB,borderRadius:8,padding:"9px 10px",textAlign:"center"}}>
                         <div style={{fontSize:20,fontWeight:800,color:C.ac,fontFamily:"monospace"}}>{(x[1]||0).toLocaleString()}</div>
                         <div style={{fontSize:10.5,color:C.t3,marginTop:2}}>{x[0]}</div></div>;
                     })}
                   </div>
-                  <div style={{fontSize:11,color:C.t3,marginBottom:8}}>📄 {(v.total||0).toLocaleString()} total page views all-time · the numbers above count distinct people, not views</div>
+                  <div style={{fontSize:11,color:C.t3,marginBottom:8}}>📄 {(v.total||0).toLocaleString()} page views since Nov 27 · tiles above count distinct people, not views</div>
                   {v.series && (function(){ var mx=v.series.reduce(function(a,s){ return Math.max(a,s.views); },1); return (
                     <div style={{display:"flex",alignItems:"flex-end",gap:4,height:46,marginBottom:10}}>
                       {v.series.map(function(s,i){ return <div key={i} style={{flex:1,textAlign:"center"}}>
