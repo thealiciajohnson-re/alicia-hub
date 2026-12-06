@@ -2752,6 +2752,8 @@ function PanelLeads({leads,setLeads,setTab,enrolled,setEnrolled,focusLead,setFoc
                 </div>
                 {modal.type==="closed" && !modal.closeDate && <div style={{fontSize:11,color:"#2e7d32",background:"#e8f5e9",border:"1px solid rgba(46,125,50,0.22)",borderRadius:6,padding:"6px 9px",marginBottom:8,lineHeight:1.4}}>🎉 Add their <b>Home closing date</b> below so they get an automatic anniversary email every year.</div>}
                 <div style={{display:"flex",gap:5,flexWrap:"wrap",marginBottom:6}}><Tag t={modal.temp}>{TICON[modal.temp]} {modal.temp}</Tag></div>
+                <div style={{fontSize:11,color:C.t3,marginBottom:3}}>Current home</div>
+                <div style={{display:"flex",gap:5,flexWrap:"wrap",marginBottom:6}}>{[["rent","🔑 Renter"],["own","🏠 Owner"]].map(function(o){ var on=modal.tenure===o[0]; return <Btn key={o[0]} v={on?"primary":"def"} style={{fontSize:10,padding:"3px 9px"}} title="Does this lead rent or own where they live now?" onClick={function(){ saveContact("tenure", on?"":o[0]); }}>{o[1]}{on?" ✓":""}</Btn>; })}</div>
                 <div style={{fontSize:11,color:C.t3,marginBottom:3}}>Source</div>
                 <select style={{...inp,fontSize:12,marginBottom:6}} value={modal.source||""} onChange={function(e){ saveContact("source",e.target.value); }}>{SRCS.indexOf(modal.source)<0 && modal.source ? <option value={modal.source}>{modal.source}</option> : null}{SRCS.map(function(s){ return <option key={s} value={s}>{s}</option>; })}</select>
                 <div style={{fontSize:11,color:C.t3,marginBottom:3}}>Situation</div>
